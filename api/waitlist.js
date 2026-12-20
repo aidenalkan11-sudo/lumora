@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       if (String(b.website || '').trim()) return res.status(400).json({ error: 'Invalid submission' });
       const { entries, sha } = await readStore();
       const clean = (v, n) => String(v || '').trim().slice(0, n);
-      entries.unshift({ id: crypto.randomUUID(), submittedAt: new Date().toISOString(), name: clean(b.name,120), businessName: clean(b.businessName,160), industry: clean(b.industry,80), callHandling: clean(b.callHandling,80), contactPreference: preference, phone: clean(b.phone,50), email: clean(b.email,160), checked: false, notes: clean(b.notes,4000), source: { utm_source: clean(b.utm_source,100), utm_medium: clean(b.utm_medium,100), utm_campaign: clean(b.utm_campaign,200), utm_content: clean(b.utm_content,200), landingPage: clean(b.landingPage,300) }, eventId: clean(b.eventId,64) });
+      entries.unshift({ id: crypto.randomUUID(), submittedAt: new Date().toISOString(), name: clean(b.name,120), businessName: clean(b.businessName,160), industry: clean(b.industry,80), callHandling: clean(b.callHandling,80), bestTime: clean(b.bestTime,40), contactPreference: preference, phone: clean(b.phone,50), email: clean(b.email,160), checked: false, notes: clean(b.notes,4000), source: { utm_source: clean(b.utm_source,100), utm_medium: clean(b.utm_medium,100), utm_campaign: clean(b.utm_campaign,200), utm_content: clean(b.utm_content,200), landingPage: clean(b.landingPage,300) }, eventId: clean(b.eventId,64) });
       await writeStore(entries, sha);
 
       // Send a Telegram alert after the lead is safely saved. Notification failures
@@ -48,6 +48,7 @@ export default async function handler(req, res) {
           lead.industry ? `Industry: ${lead.industry}` : '',
           lead.callHandling ? `Missed calls now: ${lead.callHandling}` : '',
           `Phone: ${lead.phone || 'Not provided'}`,
+          lead.bestTime ? `Best time to call: ${lead.bestTime}` : '',
           `Email: ${lead.email || 'Not provided'}`,
           lead.notes ? `Details: ${lead.notes}` : '',
           lead.source && lead.source.utm_source ? `Source: ${[lead.source.utm_source, lead.source.utm_campaign, lead.source.utm_content].filter(Boolean).join(' / ')}` : 'Source: direct or unknown'
